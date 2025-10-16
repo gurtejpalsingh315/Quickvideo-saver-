@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QuickSave Videos</title>
+</head>
+<body>
+<h2>QuickSave Videos - Instagram & Snapchat Video Downloader</h2>
+<p>Video URL paste kare (Instagram/Snapchat):</p>
+<input type="text" id="videoUrl" placeholder="Paste video URL here" style="width: 80%;" />
+<button onclick="downloadVideo()">Download Video</button>
+<p id="status"></p>
+
+<script>
+async function downloadVideo() {
+    const url = document.getElementById('videoUrl').value.trim();
+    if (!url) {
+        alert('Please enter a video URL!');
+        return;
+    }
+    
+    document.getElementById('status').textContent = 'Processing...';
+
+    try {
+        // Ye demo code assume karta hai ki URL direct video file ka link hai (mp4 etc).
+        // Real Instagram/Snapchat URLs ko video link me convert karne ke liye backend API chahiye.
+
+        const response = await fetch(url, {mode: 'cors'});
+        if (!response.ok) throw new Error('Failed to fetch video');
+
+        const blob = await response.blob();
+        const videoUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = videoUrl;
+        a.download = 'video.mp4';
+        document.body.appendChild(a);
+        a.click();
+
+        window.URL.revokeObjectURL(videoUrl);
+        a.remove();
+        document.getElementById('status').textContent = 'Download started. Video aapke gallery/downloads me save hoga.';
+    } catch (e) {
+        document.getElementById('status').textContent = 'Error: ' + e.message + '. Yeh URL direct video link hona chahiye.';
+    }
+}
+</script>
+</body>
+</html>
